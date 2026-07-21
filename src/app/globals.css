@@ -1,0 +1,134 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: var(--font-inter), var(--font-bengali), ui-sans-serif, system-ui,
+    sans-serif;
+  --font-bengali: var(--font-bengali), sans-serif;
+
+  --color-surface: #070b14;
+  --color-surface-2: #0b1120;
+  --color-surface-3: #101a30;
+  --color-ink: #e6edf7;
+  --color-ink-muted: #8b9bb4;
+  --color-electric: #38bdf8;
+  --color-electric-deep: #2563eb;
+  --color-emerald-glow: #34d399;
+  --color-line: rgba(148, 183, 255, 0.14);
+}
+
+html {
+  color-scheme: dark;
+}
+
+body {
+  background-color: var(--color-surface);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+}
+
+/* Subtle circuit-board texture + ambient glows for page backgrounds */
+.circuit-bg {
+  position: relative;
+  isolation: isolate;
+}
+.circuit-bg::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 96 96'%3E%3Cg fill='none' stroke='%237dd3fc' stroke-width='1'%3E%3Cpath d='M12 12h30v18h24'/%3E%3Cpath d='M12 60h18v24'/%3E%3Cpath d='M66 12v24h18'/%3E%3Cpath d='M48 60h36'/%3E%3Ccircle cx='12' cy='12' r='2.5'/%3E%3Ccircle cx='66' cy='30' r='2.5'/%3E%3Ccircle cx='30' cy='84' r='2.5'/%3E%3Ccircle cx='84' cy='60' r='2.5'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 96px 96px;
+  opacity: 0.05;
+}
+.circuit-bg::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(600px 420px at 15% 0%, rgba(37, 99, 235, 0.22), transparent 70%),
+    radial-gradient(560px 400px at 85% 100%, rgba(16, 185, 129, 0.13), transparent 70%);
+  pointer-events: none;
+}
+
+/* Glassmorphism card */
+.glass {
+  background: linear-gradient(
+    160deg,
+    rgba(148, 183, 255, 0.08),
+    rgba(148, 183, 255, 0.03)
+  );
+  border: 1px solid var(--color-line);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+.text-gradient {
+  background: linear-gradient(92deg, #7dd3fc 0%, #38bdf8 35%, #34d399 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.animate-rise {
+  animation: rise 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.animate-rise-delayed {
+  animation: rise 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.15s both;
+}
+
+/* Results bars grow to their final width (--w) on load */
+@keyframes grow-bar {
+  from {
+    width: 0;
+  }
+  to {
+    width: var(--w);
+  }
+}
+.animate-bar {
+  animation: grow-bar 1s cubic-bezier(0.22, 1, 0.36, 1) 0.2s both;
+}
+
+/* Subtle celebratory confetti */
+@keyframes confetti-fall {
+  0% {
+    transform: translateY(-10px) rotate(0deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(140px) rotate(320deg);
+    opacity: 0;
+  }
+}
+.confetti-piece {
+  position: absolute;
+  top: 0;
+  width: 6px;
+  height: 10px;
+  border-radius: 1px;
+  animation: confetti-fall 2.6s ease-in both;
+}
+
+@keyframes pulse-dot {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.55);
+  }
+  50% {
+    box-shadow: 0 0 0 6px rgba(52, 211, 153, 0);
+  }
+}
+.live-dot {
+  animation: pulse-dot 1.8s ease-in-out infinite;
+}

@@ -1,0 +1,82 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum CandidateCategory {
+  CR_MALE
+  CR_FEMALE
+  CO_CR_MALE
+  CO_CR_FEMALE
+}
+
+/// The whitelist of eligible voters. Seeded once, read-only at runtime.
+model Student {
+  academicId String      @id
+  name       String
+  user       User?
+  candidates Candidate[]
+}
+
+/// Created automatically on first successful Google login.
+model User {
+  id         String   @id @default(cuid())
+  email      String   @unique
+  academicId String   @unique
+  name       String
+  image      String?
+  createdAt  DateTime @default(now())
+
+  student Student @relation(fields: [academicId], references: [academicId])
+  vote    Vote?
+}
+
+/// A student standing in one category. The same student may appear in
+/// multiple categories as separate rows.
+model Candidate {
+  id         String            @id @default(cuid())
+  academicId String
+  category   CandidateCategory
+  createdAt  DateTime          @default(now())
+
+  student Student @relation(fields: [academicId], references: [academicId])
+
+  crMaleVotes     Vote[] @relation("CrMaleVotes")
+  crFemaleVotes   Vote[] @relation("CrFemaleVotes")
+  coCrMaleVotes   Vote[] @relation("CoCrMaleVotes")
+  coCrFemaleVotes Vote[] @relation("CoCrFemaleVotes")
+
+  @@unique([academicId, category])
+}
+
+/// One row per voter (userId unique). Re-voting updates the same row.
+/// Application logic enforces: the four picks are four distinct people
+/// and each candidate belongs to the matching category.
+model Vote {
+  id                    String   @id @default(cuid())
+  userId                String   @unique
+  crMaleCandidateId     String
+  crFemaleCandidateId   String
+  coCrMaleCandidateId   String
+  coCrFemaleCandidateId String
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+
+  user                User      @relation(fields: [userId], references: [id])
+  crMaleCandidate     Candidate @relation("CrMaleVotes", fields: [crMaleCandidateId], references: [id], onDelete: Restrict)
+  crFemaleCandidate   Candidate @relation("CrFemaleVotes", fields: [crFemaleCandidateId], references: [id], onDelete: Restrict)
+  coCrMaleCandidate   Candidate @relation("CoCrMaleVotes", fields: [coCrMaleCandidateId], references: [id], onDelete: Restrict)
+  coCrFemaleCandidate Candidate @relation("CoCrFemaleVotes", fields: [coCrFemaleCandidateId], references: [id], onDelete: Restrict)
+}
+
+/// Single row (id = 1) holding the voting window, stored in UTC.
+model ElectionSettings {
+  id        Int      @id @default(1)
+  startTime DateTime
+  endTime   DateTime
+  updatedAt DateTime @updatedAt
+}
