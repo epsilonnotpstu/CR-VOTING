@@ -5,6 +5,7 @@ import {
   getElectionSettings,
 } from "@/lib/election";
 import { StatusBadge } from "@/components/admin/status-badge";
+import { ResetElectionButton } from "@/components/admin/election-reset";
 
 export const dynamic = "force-dynamic";
 
@@ -81,6 +82,20 @@ export default async function AdminDashboard() {
             Not configured yet. Set it in Election Timing.
           </p>
         )}
+      </div>
+
+      <div className="mt-6 rounded-xl border border-rose-400/30 bg-rose-500/5 p-5">
+        <h2 className="text-sm font-semibold text-rose-300">Danger zone</h2>
+        <p className="mt-2 text-sm text-ink-muted">
+          Reset the election: deletes <strong>all votes</strong> and clears the{" "}
+          <strong>voting window</strong>. Candidates and registered accounts
+          are kept. Use this to wipe a previous/test election before starting
+          a new one — voters will be able to vote again once a new window is
+          set.
+        </p>
+        <div className="mt-4">
+          <ResetElectionButton votesCast={votesCast} />
+        </div>
       </div>
     </div>
   );
