@@ -5,7 +5,7 @@ import { prisma } from "@/lib/prisma";
 const idSchema = z.string().min(1).max(64);
 
 export async function DELETE(
-  _request: Request,
+  request: Request,
   { params }: { params: Promise<{ id: string }> }
 ) {
   const { id } = await params;
@@ -18,15 +18,35 @@ export async function DELETE(
     return NextResponse.json({ error: "Candidate not found" }, { status: 404 });
   }
 
-  try {
-    await prisma.candidate.delete({ where: { id } });
-  } catch {
-    // onDelete: Restrict — votes already reference this candidate
+  const referencingVotes = {
+    OR: [
+      { crMaleCandidateId: id },
+      { crFemaleCandidateId: id },
+      { coCrMaleCandidateId: id },
+      { coCrFemaleCandidateId: id },
+    ],
+  };
+  const voteCount = await prisma.vote.count({ where: referencingVotes });
+
+  const force =
+    new URL(request.url).searchParams.get("force") === "1";
+
+  // Two-step delete: the client first calls without force, gets the vote
+  // count back, warns the admin, then retries with ?force=1.
+  if (voteCount > 0 && !force) {
     return NextResponse.json(
-      { error: "Cannot remove: this candidate already has votes." },
+      {
+        error: `This candidate has ${voteCount} vote${voteCount === 1 ? "" : "s"}.`,
+        voteCount,
+      },
       { status: 409 }
     );
   }
 
-  return NextResponse.json({ ok: true });
+  await prisma.$transaction([
+    prisma.vote.deleteMany({ where: referencingVotes }),
+    prisma.candidate.delete({ where: { id } }),
+  ]);
+
+  return NextResponse.json({ ok: true, deletedVotes: voteCount });
 }

@@ -2,6 +2,10 @@ import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { formatDhaka } from "@/lib/election";
 import { isAuthorizedVoteViewer } from "@/lib/vote-viewer";
+import {
+  DeleteAllVotesButton,
+  DeleteVoteButton,
+} from "@/components/admin/vote-actions";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Vote Details" };
@@ -47,11 +51,16 @@ export default async function VoteDetailsPage() {
 
   return (
     <div className="animate-rise">
-      <h1 className="text-xl font-bold">Vote Details</h1>
-      <p className="text-sm text-ink-muted">
-        Who voted for whom — visible only to authorized viewers. {votes.length}{" "}
-        vote{votes.length === 1 ? "" : "s"} recorded.
-      </p>
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h1 className="text-xl font-bold">Vote Details</h1>
+          <p className="text-sm text-ink-muted">
+            Who voted for whom — visible only to authorized viewers.{" "}
+            {votes.length} vote{votes.length === 1 ? "" : "s"} recorded.
+          </p>
+        </div>
+        <DeleteAllVotesButton count={votes.length} />
+      </div>
 
       <div className="mt-6 overflow-x-auto rounded-xl border border-line bg-surface-2/60">
         <table className="w-full min-w-[760px] text-left text-sm">
@@ -63,13 +72,14 @@ export default async function VoteDetailsPage() {
               <th className="px-4 py-3 font-medium">Co-CR (Male)</th>
               <th className="px-4 py-3 font-medium">Co-CR (Female)</th>
               <th className="px-4 py-3 font-medium">Last updated (Dhaka)</th>
+              <th className="px-4 py-3 font-medium"></th>
             </tr>
           </thead>
           <tbody>
             {votes.length === 0 && (
               <tr>
                 <td
-                  colSpan={6}
+                  colSpan={7}
                   className="px-4 py-8 text-center text-xs text-ink-muted"
                 >
                   No votes cast yet.
@@ -93,6 +103,9 @@ export default async function VoteDetailsPage() {
                 </td>
                 <td className="px-4 py-3 text-xs text-ink-muted">
                   {formatDhaka(v.updatedAt)}
+                </td>
+                <td className="px-4 py-3 text-right">
+                  <DeleteVoteButton voteId={v.id} voterName={v.user.name} />
                 </td>
               </tr>
             ))}

@@ -32,3 +32,14 @@ export async function GET() {
     })),
   });
 }
+
+// Deletes ALL votes — meant for clearing test votes before the real
+// election. Same double gate as viewing.
+export async function DELETE() {
+  if (!(await isAuthorizedVoteViewer())) {
+    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  }
+
+  const { count } = await prisma.vote.deleteMany();
+  return NextResponse.json({ ok: true, deleted: count });
+}

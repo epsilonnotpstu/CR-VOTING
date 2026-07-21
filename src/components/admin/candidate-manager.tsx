@@ -86,9 +86,32 @@ export function CandidateManager({ initial }: { initial: CandidateRow[] }) {
     setRemoving(row.id);
     setError(null);
     try {
-      const res = await fetch(`/api/admin/candidates/${row.id}`, {
+      let res = await fetch(`/api/admin/candidates/${row.id}`, {
         method: "DELETE",
       });
+
+      // Candidate already has votes: warn, then retry with force.
+      if (res.status === 409) {
+        const data = (await res.json().catch(() => null)) as {
+          voteCount?: number;
+        } | null;
+        const n = data?.voteCount ?? 0;
+        if (
+          !window.confirm(
+            `${row.name} already has ${n} vote${n === 1 ? "" : "s"}.\n\n` +
+              `Removing this candidate will DELETE ${n === 1 ? "that entire vote record" : "those entire vote records"} ` +
+              `(all 4 choices of each affected voter) — those voters will have to vote again while voting is open.\n\n` +
+              `Remove anyway?`
+          )
+        ) {
+          setRemoving(null);
+          return;
+        }
+        res = await fetch(`/api/admin/candidates/${row.id}?force=1`, {
+          method: "DELETE",
+        });
+      }
+
       if (!res.ok) {
         const data = (await res.json().catch(() => null)) as {
           error?: string;
